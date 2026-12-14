@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNKLHD AI Query</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2430;
+      --muted: #5c6b7a;
+      --line: #d7e0e8;
+      --paper: #f4f7f8;
+      --card: #ffffff;
+      --teal: #0f6e6b;
+      --teal-dark: #0b5553;
+      --warn: #8a4b08;
+      --warn-bg: #fff6ea;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    header, main { width: min(920px, calc(100% - 32px)); margin: 0 auto; }
+    header { flex: none; padding: 20px 0 8px; }
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    p { line-height: 1.5; }
+    .meta { color: var(--muted); margin: 0; }
+    .banner {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-radius: 8px;
+    }
+    #log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 0 16px; }
+    article {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    article.user { background: #e7f3f2; }
+    .who { margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; }
+    .answer { margin: 0; font-size: 1.05rem; }
+    .scope { color: var(--muted); margin: 8px 0 0; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    ul.gaps { margin: 10px 0 0; padding-left: 18px; }
+    form {
+      flex: none;
+      background: var(--paper);
+      padding: 8px 0 16px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    button, textarea { font: inherit; }
+    .chips button, .options button, #new-chat {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .composer { display: flex; gap: 8px; align-items: end; }
+    textarea {
+      flex: 1;
+      min-height: 64px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    #send {
+      background: var(--teal);
+      color: white;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+    }
+    #send:disabled { opacity: 0.6; cursor: wait; }
+    .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 8px; }
+    label.follow { color: var(--muted); }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CNKLHD AI Query</h1>
+    <p class="meta" id="status">Đang mở đoạn chat…</p>
+    <p class="banner" id="banner" hidden></p>
+  </header>
+  <main>
+    <div id="log" aria-live="polite"></div>
+    <form id="ask">
+      <div class="chips">
+        <button type="button" data-q="Sản lượng Urê Đạm Cà Mau tháng 6/2026?">Urê Cà Mau tháng 6/2026</button>
+        <button type="button" data-q="Sản lượng Urê tháng 6/2026">Thiếu nhà máy</button>
+        <button type="button" data-q="Vì sao sản lượng Urê Đạm Cà Mau tháng 6/2026 tăng?">Hỏi nguyên nhân</button>
+      </div>
+      <div class="composer">
+        <textarea id="question" name="question" aria-label="Câu hỏi" placeholder="Hỏi số liệu bằng tiếng Việt" required></textarea>
+        <button id="send" type="submit">Gửi</button>
+      </div>
+      <div class="row">
+        <label class="follow"><input id="follow" type="checkbox"> Hỏi tiếp trong đoạn này</label>
+        <button id="new-chat" type="button">Đoạn chat mới</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    const log = document.querySelector('#log');
+    const question = document.querySelector('#question');
+    const follow = document.querySelector('#follow');
+    const send = document.querySelector('#send');
+    const banner = document.querySelector('#banner');
+    const status = document.querySelector('#status');
+    let threadId = null;
+    let lastQuestion = '';
+
+    const periodLabel = {
+      month: 'Tháng',
+      previous_year_month: 'Cùng tháng năm trước',
+      ytd: 'Lũy kế',
+      previous_year_ytd: 'Lũy kế năm trước'
+    };
+    const coverageLabel = {
+      complete: 'Đủ',
+      partial: 'Tạm tính',
+      missing: 'Thiếu',
+      ambiguous: 'Trùng dòng',
+      unsupported_grain: 'Ngoài lịch ngày',
+      invalid: 'Không hợp lệ'
+    };
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function showNumber(value) {
+      if (value === null || value === undefined || value === '') return '—';
+      const [whole, frac] = String(value).split('.');
+      const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return frac !== undefined ? `${grouped},${frac}` : grouped;
+    }
+
+    function addArticle(className) {
+      const node = el('article', undefined, className);
+      log.append(node);
+      node.scrollIntoView({block: 'nearest'});
+      return node;
+    }
+
+    function addTable(parent, headers, rows) {
+      const wrap = el('div', undefined, 'table-wrap');
+      const table = document.createElement('table');
+      const head = document.createElement('tr');
+      headers.forEach((header) => head.append(el('th', header)));
+      table.append(head);
+      rows.forEach((row) => {
+        const line = document.createElement('tr');
+        row.forEach((cell) => line.append(el('td', cell)));
+        table.append(line);
+      });
+      wrap.append(table);
+      parent.append(wrap);
+    }
+
+    function renderAnswer(parent, body) {
+      parent.append(el('p', body.message || body.error?.message || 'Không có nội dung.', 'answer'));
+      if (body.error?.code) parent.append(el('p', body.error.code + (body.request_id ? ` · ${body.request_id}` : ''), 'scope'));
+      const scope = body.scope;
+      if (scope) {
+        const parts = [scope.from && scope.to ? `${scope.from} → ${scope.to}` : '', (scope.unit_ids || []).join(', '), scope.scenario_id || ''].filter(Boolean);
+        if (parts.length) parent.append(el('p', parts.join(' · '), 'scope'));
+      }
+      const metric = body.data?.metric;
+      if (metric) {
+        const rows = [];
+        metric.units.forEach((unit) => {
+          Object.entries(unit.periods).forEach(([key, period]) => {
+            const comparison = key === 'month' ? unit.comparisons.month : key === 'ytd' ? unit.comparisons.ytd : null;
+            rows.push([
+              unit.label,
+              periodLabel[key] || key,
+              period.from,
+              period.to,
+              showNumber(period.value),
+              `${period.days_with_value}/${period.days_expected}`,
+              coverageLabel[period.coverage_status] || period.coverage_status,
+              comparison ? showNumber(comparison.delta) : '—',
+              comparison && comparison.percent !== null ? `${showNumber(comparison.percent)}%` : '—'
+            ]);
+          });
+        });
+        addTable(parent, ['Nhà máy', 'Kỳ', 'Từ', 'Đến', 'Giá trị', 'Độ phủ', 'Trạng thái', 'Chênh lệch', 'Tỷ lệ'], rows);
+      }
+      const records = body.data?.records;
+      if (records) {
+        addTable(parent, records.columns.map((col) => col.label), records.rows.map((row) => records.columns.map((col) => (
+          row[col.key] === null || row[col.key] === undefined ? '—' : col.type === 'number' ? showNumber(row[col.key]) : String(row[col.key])
+        ))));
+        if (body.truncated) parent.append(el('p', 'Bảng bị cắt theo giới hạn dòng.', 'scope'));
+      }
+      if (body.notes) {
+        const noteText = body.notes.status === 'available'
+          ? `Có ${body.notes.items.length} ghi chú nguồn.`
+          : 'Chưa có ghi chú khớp kỳ và nhà máy.';
+        parent.append(el('p', noteText, 'scope'));
+      }
+      if (body.explanation?.status === 'insufficient_evidence') {
+        parent.append(el('p', 'Chưa đủ bằng chứng để giải thích nguyên nhân. Số liệu vẫn được giữ nếu đã tính được.', 'scope'));
+      }
+      if (body.data_gaps?.length) {
+        const list = el('ul', undefined, 'gaps');
+        body.data_gaps.forEach((gap) => list.append(el('li', gap.message)));
+        parent.append(list);
+      }
+      if (body.next_step?.message && body.next_step.message !== body.message) {
+        parent.append(el('p', body.next_step.message, 'scope'));
+      }
+      if (body.next_step?.options?.length) {
+        const box = el('div', undefined, 'options');
+        body.next_step.options.forEach((option) => {
+          const button = el('button', option.label);
+          button.type = 'button';
+          button.addEventListener('click', () => {
+            const base = lastQuestion.replace(/[?\s]+$/, '');
+            question.value = `${base}, ${option.label}`;
+            follow.checked = true;
+            question.focus();
+          });
+          box.append(button);
+        });
+        parent.append(box);
+      }
+    }
+
+    async function boot() {
+      const caps = await fetch('/api/v1/ai-query/capabilities').then((response) => response.json());
+      status.textContent = `Nguồn ${caps.data_mode} · planner ${caps.planner} · ${caps.models.join(' → ')}`;
+      if (caps.data_mode === 'fixture') {
+        banner.hidden = false;
+        banner.textContent = 'Đang dùng fixture: số mẫu là sản lượng Urê Đạm Cà Mau tháng 6/2026. Đặt AI_QUERY_SOURCE_DSN để đọc PostgreSQL.';
+      }
+      if (caps.planner === 'fixture') {
+        banner.hidden = false;
+        banner.textContent += banner.textContent ? ' ' : '';
+        banner.textContent += 'Planner cục bộ. Đặt OPENROUTER_API_KEY để gọi OpenRouter.';
+      }
+      await newThread();
+    }
+
+    async function newThread() {
+      const response = await fetch('/api/v1/ai-query/threads', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: '{}'
+      });
+      const body = await response.json();
+      threadId = body.id;
+      log.replaceChildren();
+      follow.checked = false;
+      lastQuestion = '';
+    }
+
+    document.querySelector('#ask').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const text = question.value.trim();
+      if (!text || !threadId) return;
+      lastQuestion = text;
+      const mine = addArticle('user');
+      mine.append(el('p', 'Bạn', 'who'), el('p', text, 'answer'));
+      question.value = '';
+      send.disabled = true;
+      try {
+        const response = await fetch(`/api/v1/ai-query/threads/${threadId}/turns`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question: text, context_mode: follow.checked ? 'follow_up' : 'standalone'})
+        });
+        const body = await response.json();
+        const node = addArticle('assistant');
+        node.append(el('p', 'AI Query', 'who'));
+        renderAnswer(node, body);
+        if (body.status === 'ok' || body.status === 'no_data' || body.status === 'clarify') follow.checked = true;
+      } catch (error) {
+        const node = addArticle('assistant');
+        node.append(el('p', 'Không gửi được câu hỏi. Hãy thử lại.', 'answer'));
+      } finally {
+        send.disabled = false;
+        question.focus();
+      }
+    });
+
+    question.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        document.querySelector('#ask').requestSubmit();
+      }
+    });
+    document.querySelectorAll('.chips button').forEach((button) => {
+      button.addEventListener('click', () => {
+        question.value = button.dataset.q;
+        question.focus();
+      });
+    });
+    document.querySelector('#new-chat').addEventListener('click', newThread);
+    boot();
+  </script>
+</body>
+</html>

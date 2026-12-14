@@ -1,0 +1,485 @@
+{
+  "archive": "dbtest-ai-query-20261210084048.dump",
+  "sha256": "b5d34fb0d3a95c054b78de20b6274d6c48834100ecbe4a84789516458f8f30c8",
+  "tables": {
+    "dim_ngay": {
+      "rows": 754,
+      "null_counts": {
+        "ID_NGAY": 0,
+        "NGAY_GIO": 0,
+        "NAM": 0,
+        "THANG": 0,
+        "QUY": 0
+      },
+      "date_audit": {
+        "column": "NGAY_GIO",
+        "storage": "timestamp",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2023-01-01",
+        "max": "2026-12-31",
+        "distinct_dates": 754,
+        "distinct_dates_by_year": {
+          "2023": 12,
+          "2024": 12,
+          "2025": 365,
+          "2026": 365
+        },
+        "key_mismatch": 0,
+        "non_midnight": 0,
+        "calendar_parts_mismatch": 0
+      }
+    },
+    "bao_cao_san_luong_ton_kho": {
+      "rows": 5764,
+      "null_counts": {
+        "ngay": 0,
+        "nha_may": 0,
+        "chi_tieu": 0,
+        "san_pham": 0,
+        "gia_tri": 2690,
+        "don_vi": 0
+      },
+      "date_audit": {
+        "column": "ngay",
+        "storage": "legacy_text",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-06-08",
+        "distinct_dates": 524,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 159
+        }
+      }
+    },
+    "dim_chi_tieu": {
+      "rows": 42,
+      "null_counts": {
+        "ID_CHI_TIEU": 0,
+        "LOAI_CHI_TIEU": 0,
+        "TEN_CHI_TIEU": 0,
+        "KIEU_GIA_TRI": 0,
+        "KIEU": 13,
+        "ID_DON_VI_TINH": 36
+      }
+    },
+    "dim_don_vi": {
+      "rows": 4,
+      "null_counts": {
+        "ID_DON_VI": 0,
+        "TEN_DON_VI": 0
+      }
+    },
+    "dim_don_vi_tinh": {
+      "rows": 13,
+      "null_counts": {
+        "ID_DON_VI_TINH": 0,
+        "TEN_DON_VI_TINH": 0
+      }
+    },
+    "dim_hang_muc": {
+      "rows": 33,
+      "null_counts": {
+        "ID_HANG_MUC": 0,
+        "MA_HANG_MUC": 0,
+        "TEN_HANG_MUC": 0
+      }
+    },
+    "dim_kich_ban": {
+      "rows": 2,
+      "null_counts": {
+        "ID_KICH_BAN": 0,
+        "TEN_KICH_BAN": 0
+      }
+    },
+    "dim_linh_vuc": {
+      "rows": 3,
+      "null_counts": {
+        "ID_LINH_VUC": 0,
+        "TEN_LINH_VUC": 0
+      }
+    },
+    "dim_loai_san_luong": {
+      "rows": 4,
+      "null_counts": {
+        "ID_LOAI_SAN_LUONG": 0,
+        "LOAI_SAN_LUONG": 0
+      }
+    },
+    "dim_muc_dich": {
+      "rows": 10,
+      "null_counts": {
+        "KHOA_MUC_DICH": 0,
+        "ID_MUC_DICH": 0,
+        "TEN_MUC_DICH": 0
+      }
+    },
+    "dim_nguon_san_luong": {
+      "rows": 26,
+      "null_counts": {
+        "ID_NGUON_SAN_PHAM": 0,
+        "TEN_NGUON_SAN_PHAM": 0
+      }
+    },
+    "dim_nguon_tieu_hao": {
+      "rows": 9,
+      "null_counts": {
+        "ID_NGUON_TIEU_HAO": 0,
+        "TEN_NGUON_TIEU_HAO": 0
+      }
+    },
+    "dim_nhom": {
+      "rows": 18,
+      "null_counts": {
+        "ID_NHOM": 0,
+        "LOAI_NHOM": 0,
+        "TEN_NHOM": 0
+      }
+    },
+    "dim_san_pham": {
+      "rows": 27,
+      "null_counts": {
+        "KHOA_SAN_PHAM": 0,
+        "ID_SAN_PHAM": 0,
+        "TEN_SAN_PHAM": 0,
+        "NHOM": 11
+      }
+    },
+    "fact_an_toan_moi_truong": {
+      "rows": 7769,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LINH_VUC": 0,
+        "ID_NHOM": 0,
+        "ID_CHI_TIEU": 0,
+        "GIA_TRI": 4158,
+        "ID_DON_VI_TINH": 2115,
+        "ID_KICH_BAN": 0
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-12-09",
+        "distinct_dates": 708,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 343
+        },
+        "orphan": 0
+      }
+    },
+    "fact_bao_duong_sua_chua": {
+      "rows": 4230,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LINH_VUC": 0,
+        "ID_NHOM": 0,
+        "ID_CHI_TIEU": 0,
+        "GIA_TRI": 2718,
+        "ID_DON_VI_TINH": 0,
+        "ID_KICH_BAN": 0
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-12-06",
+        "distinct_dates": 705,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 340
+        },
+        "orphan": 0
+      }
+    },
+    "fact_chat_luong_san_pham": {
+      "rows": 17661,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LINH_VUC": 0,
+        "ID_SAN_PHAM": 1413,
+        "ID_CHI_TIEU": 0,
+        "GIA_TRI": 9302,
+        "ID_DON_VI_TINH": 0,
+        "ID_KICH_BAN": 0
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-12-09",
+        "distinct_dates": 708,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 343
+        },
+        "orphan": 0
+      }
+    },
+    "fact_dien": {
+      "rows": 2115,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LINH_VUC": 0,
+        "ID_MUC_DICH": 0,
+        "GIA_TRI": 697,
+        "ID_DON_VI_TINH": 0,
+        "ID_KICH_BAN": 0
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-12-06",
+        "distinct_dates": 705,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 340
+        },
+        "orphan": 0
+      }
+    },
+    "fact_san_luong": {
+      "rows": 82744,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LOAI_SAN_LUONG": 0,
+        "ID_SAN_PHAM": 2165,
+        "ID_NGUON_SAN_PHAM": 46889,
+        "GIA_TRI": 46776,
+        "ID_DON_VI_TINH": 1455,
+        "ID_KICH_BAN": 2
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2023-01-01",
+        "max": "2026-12-09",
+        "distinct_dates": 732,
+        "distinct_dates_by_year": {
+          "2023": 12,
+          "2024": 12,
+          "2025": 365,
+          "2026": 343
+        },
+        "orphan": 0
+      }
+    },
+    "fact_tieu_hao": {
+      "rows": 11298,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LINH_VUC": 0,
+        "ID_NGUON_TIEU_HAO": 0,
+        "ID_MUC_DICH": 0,
+        "GIA_TRI": 2510,
+        "ID_DON_VI_TINH": 0,
+        "ID_KICH_BAN": 0
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-12-09",
+        "distinct_dates": 708,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 343
+        },
+        "orphan": 0
+      }
+    },
+    "fact_van_hanh_san_xuat": {
+      "rows": 42028,
+      "null_counts": {
+        "ID_BAN_GHI": 0,
+        "ID_NGAY": 0,
+        "ID_DON_VI": 0,
+        "ID_LINH_VUC": 0,
+        "ID_NHOM": 0,
+        "ID_HANG_MUC": 0,
+        "ID_CHI_TIEU": 0,
+        "GIA_TRI_SO": 18249,
+        "GIA_TRI_VAN_BAN": 37595,
+        "ID_DON_VI_TINH": 7069,
+        "ID_KICH_BAN": 0
+      },
+      "date_audit": {
+        "column": "ID_NGAY",
+        "storage": "calendar_key",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-01-01",
+        "max": "2026-12-09",
+        "distinct_dates": 708,
+        "distinct_dates_by_year": {
+          "2025": 365,
+          "2026": 343
+        },
+        "orphan": 0
+      }
+    },
+    "qtks_monthly_plan": {
+      "rows": 672,
+      "null_counts": {
+        "month": 0,
+        "indicator_id": 0,
+        "value": 0,
+        "version": 0,
+        "updated_by": 0,
+        "updated_at": 0
+      },
+      "date_audit": {
+        "column": "month",
+        "storage": "date",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2023-01-01",
+        "max": "2026-12-01",
+        "distinct_dates": 48,
+        "distinct_dates_by_year": {
+          "2023": 12,
+          "2024": 12,
+          "2025": 12,
+          "2026": 12
+        },
+        "not_first_of_month": 0
+      }
+    },
+    "qtks_plan_indicator": {
+      "rows": 17,
+      "null_counts": {
+        "id": 0,
+        "unit_code": 0,
+        "unit_label": 0,
+        "product_code": 1,
+        "label": 0,
+        "measure_unit": 0,
+        "source_system": 0,
+        "sort_order": 0
+      }
+    },
+    "report_capacity": {
+      "rows": 5877,
+      "null_counts": {
+        "code_id": 0,
+        "report_code": 0,
+        "report_date": 0,
+        "factory": 0,
+        "indicator": 0,
+        "value": 22,
+        "unit_code": 0
+      },
+      "date_audit": {
+        "column": "report_date",
+        "storage": "date",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-06-08",
+        "max": "2026-12-09",
+        "distinct_dates": 504,
+        "distinct_dates_by_year": {
+          "2025": 161,
+          "2026": 343
+        }
+      }
+    },
+    "report_notes": {
+      "rows": 662,
+      "null_counts": {
+        "code_id": 0,
+        "report_code": 0,
+        "report_date": 0,
+        "factory": 0,
+        "note_content": 0
+      },
+      "date_audit": {
+        "column": "report_date",
+        "storage": "date",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-06-08",
+        "max": "2026-12-09",
+        "distinct_dates": 350,
+        "distinct_dates_by_year": {
+          "2025": 7,
+          "2026": 343
+        }
+      }
+    },
+    "report_products": {
+      "rows": 12264,
+      "null_counts": {
+        "code_id": 0,
+        "report_code": 0,
+        "report_date": 0,
+        "factory": 0,
+        "indicator": 0,
+        "product": 0,
+        "value": 22,
+        "unit_code": 0
+      },
+      "date_audit": {
+        "column": "report_date",
+        "storage": "date",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-06-08",
+        "max": "2026-12-09",
+        "distinct_dates": 504,
+        "distinct_dates_by_year": {
+          "2025": 161,
+          "2026": 343
+        }
+      }
+    },
+    "reports": {
+      "rows": 504,
+      "null_counts": {
+        "report_code": 0,
+        "report_date": 0,
+        "report_title": 1
+      },
+      "date_audit": {
+        "column": "report_date",
+        "storage": "date",
+        "null_rows": 0,
+        "malformed": 0,
+        "min": "2025-06-08",
+        "max": "2026-12-09",
+        "distinct_dates": 504,
+        "distinct_dates_by_year": {
+          "2025": 161,
+          "2026": 343
+        }
+      }
+    }
+  }
+}

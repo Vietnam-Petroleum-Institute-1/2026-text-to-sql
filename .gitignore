@@ -1,0 +1,14 @@
+.local/
+.env
+__pycache__/
+.pytest_cache/
+.venv/
+docs/notebook/.env
+docs/notebook/data/
+docs/COLUMNS.md
+docs/SCHEMA.md
+docs/snapshot-audit.json
+docs/notebook/logs/
+scripts/catalog_metadata.py
+scripts/chuan_hoa_ten_dim_fact.sql
+scripts/profile_dump.py
